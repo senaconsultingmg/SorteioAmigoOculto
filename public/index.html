@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteio de Amigo Oculto</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1f2a24;--mute:#66736b;--line:#e2ddd3;--pri:#a8242f;--pri-ink:#fff;--green:#1f5c43;--soft:#f0ebe2;--warn:#fff3d6;--warn-ink:#6b4a00}
+@media (prefers-color-scheme:dark){:root{--bg:#121815;--card:#1b231f;--ink:#edf1ee;--mute:#9dada3;--line:#2e3a33;--pri:#d4525c;--pri-ink:#fff;--green:#7fc7a5;--soft:#232d27;--warn:#3a2f12;--warn-ink:#f5dc9a}}
+:root[data-theme="light"]{--bg:#f6f3ee;--card:#fff;--ink:#1f2a24;--mute:#66736b;--line:#e2ddd3;--pri:#a8242f;--green:#1f5c43;--soft:#f0ebe2;--warn:#fff3d6;--warn-ink:#6b4a00}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b231f;--ink:#edf1ee;--mute:#9dada3;--line:#2e3a33;--pri:#d4525c;--green:#7fc7a5;--soft:#232d27;--warn:#3a2f12;--warn-ink:#f5dc9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;padding:10px 0 4px}
+h1{font:700 1.9rem/1.2 Georgia,serif;margin:0;color:var(--pri)}
+h2{font:700 1.2rem Georgia,serif;margin:0 0 12px;color:var(--green)}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.dates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dates div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.dates small{display:block;color:var(--mute);font-size:.75rem}.dates b{font-size:.95rem}
+@media(max-width:480px){.dates{grid-template-columns:1fr}}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px}
+nav button.sair{margin-left:auto;border-color:var(--pri);color:var(--pri);font-weight:600}
+.tag{background:var(--warn);color:var(--warn-ink);border-radius:6px;padding:1px 8px;font-size:.75rem;margin-left:8px;white-space:nowrap}
+button.pri,nav button.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:600}
+button.small{padding:5px 10px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label{display:block;font-size:.9rem;font-weight:600;margin-top:10px}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+label.chk{font-weight:400;display:flex;align-items:center}
+form .pri{margin-top:16px;width:100%}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:10px 0}li:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gifts{background:var(--soft);border-radius:10px;padding:4px 12px;margin-top:8px}
+.gifts li{padding:8px 0;overflow-wrap:anywhere}
+a{color:var(--green)}
+.reveal{font:700 1.8rem Georgia,serif;color:var(--pri);text-align:center;margin:12px 0}
+.center{text-align:center}
+.warn{background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:12px;margin-top:14px;font-size:.92rem}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:92%;display:none;z-index:5}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:360px;width:92%;padding:18px}
+dialog::backdrop{background:#0008}
+textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px;resize:vertical;min-height:90px}
+.rich{overflow-wrap:anywhere}.rich h3{font:700 1.15rem Georgia,serif;color:var(--green);margin:8px 0}.rich ul,.rich ol{list-style:revert;padding-left:22px;margin:6px 0}.rich li{border:0;padding:2px 0;display:list-item}
+.editor{min-height:130px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.foto{display:block;max-width:100%;max-height:480px;margin:12px auto 0;border-radius:10px}
+.obs{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px}
+.msg{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.eu{margin-left:28px}.msg small{display:block;color:var(--mute);font-size:.75rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🎁 Sorteio de Amigo Oculto</h1><p class="mute">Cadastre-se, diga o que quer ganhar e descubra quem você tirou.</p></header>
+<div class="dates" id="dates"></div>
+<nav id="nav"></nav>
+<div id="view"><div class="card center">Carregando…</div></div>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+const ADMIN_EMAIL="superadmin@admin.com.br";
+const ADMIN={"pub":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl62TA2fjM25F2i8HxjPa1o6wDqAiKrXsGGOX9QY55AvF1MuuIiubpxRgRzusoslLM/zmYHU7HOE5uu30oi6YQZ0bCBGQX7FoQ9VqF93/XfmviQUh8rkqPkMh3+AzrrmFRzBdtp3h3iV4u3/eKxgtLvlc0Kz3Y0X1QMDsXS1lOJJdSNGmZfU43HVKyq1r46I3rp85eS/JmyHX7aHbpyBOi+uF0kC7pEbNW+Vijion7ivsn9lcqsLRJ/g2qHaG8Cz+Q3VD6rrroYx7/awJYBpuEVxZVF2rGjvwtSN9TgcB61HVpE3L+23eCb6L7QCc5FdWI4Z1gQSeO9cy/Vi6cvkIGwIDAQAB","salt":"rAKxD6HR4HjP9QbDyX5sow==","iv":"SankMCLeyXqvOh+h","priv":"WloUBYaI7GcviTDoXixZ/5RU4U3PpXk+7ul86+aXEynCTB4gKke97Iv+79i9FsXv5v6RF2e1nh2oUv0peULClEubU36bFmktwHLwCf4HcPpXNliK8rXvIEEwUN23J4pHqPo2F97V/hfQBfxAjfbkkIAObt/oSapq374HKn6Z8CY2KQbEH+XGHKjpch51zEo5OtYu41zKG1bqq6PxIXIBoHl8qW6SX6dsjA+aOCaPWN8slUsqyGRQWPgNBKY82zGlvVdtv4zY1tZ/LADE3o71XvXWbCmlJTO/kGzdfrOLd/GHiRALbnGSVYeFHG489UEpCLU2sqBd1TRCeYZ+vv34tZrAg6KtWAJ0n43FZvQ7ico2tmGa2/K/r/TcTku/9N+knZmZixaB2QqShqMdOTHpq0LLN6F0Nqip9TBMbW3DErFn6ovlpCmGED3WEWkOb1qzK25lJQELsYlZjTzkdVnuCbAZCvcT87EPaUjHqVeiRy/1jKbvmncQsFODjHLdIev2zjKilzNGTheFto4P4Hauw8TiTP+tesPbFWDJxIWphHxWMoyLLZqR1Od1AM5xfDopkUD8MMOvR44eicleMOQrEpQ9nfTT18ncytIhTurSouy4CQ//UqhTzBvhYLDsoHh0Ia4eLfXxuG1sSS3tY8olqD1Ude2SgUtY/wsy1aN+MojLFiggG2QbMGdrQxQ+1QXHo9ophj7yTqZUimMaQaosGQn/36PjAairO4TaXxwNsoYoX628OtJDrbSX0Mj7qt5Fh/nZ51C8WCNeVkYQiLmw/4sosaedYPcJLJ75gMO3AGOkcgEeHLSNGgfVzRMSSle9ZxRCDRbZU+t+lGd428Y/oUE3vUipNEvvXZEnpNzIkccTB+7Hovcwmie2xI/Q9TQVwhPDoE1V9O1aTGyFMwI9Lz8HD6mRFqOKsPOlRSGSVLY7YKOS4r1uqH03+ANkPc5Ds1hRbBM5QhHS5qEpvMV29lriYxj3gFs7ucDoANY6wGdkIoQdr2U0A9uzo1D0SD0v967e+TltyK05jDbFGPmw1fqvT22JHIj3mBu1jv6PKe0Sk+qNBxmoUiekB2j4zueIUyjyNssr0D93hAmACluHqW3vzWBpzWf9cJ5ejhb+APN+4N9onhOqgxJcxUTVqbQtDJ70PlamqLyn/Zi3dRSVm27zciZKyP42QPhw53cHCJiox3rFkS1PaKNvLnc/YwPFA4Wr1yPRJ/PWj2551JqUIKD+FVyLqqhg7Uri0FSdiwq5mCMjM+qkJ6KmMmhDUJ9THxQervkip4vGiXVP54TciPRvJt8HplvOguSxCig1lrnlqB7y0jfMdDX+/TqR7eWLz5lDBj59dzn0KPp/FX8KecBU/qNK1Q2D0GzC8gc0Duprk3cHAuZ/Hv0nn2Z77IhLqXe7iYVdsUwxSSJxsLiUDBsQQ4pI75uc6w883z9jil8EkhWBkAtZLNa/7f0cZY6ldlEYK6uO3QW+pdx2ZblTZWvWDdPFH8KtkDtzlDu+4n5ElUKa1ec89p6y21AYxkidnhsS9do/D6EXvN0xCbz9GzPRJy/mPzwz87xepOenLvxvtTLqknTZbT7Cq8uY+X9GPvkcfvXPJLq8tsD3qAv6oNV6ifJ79XPxj31TuB5iP3r0"};
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith("on"))e[k]=v;else if(v!==false&&v!=null){if(k in e&&k!=="list"&&k!=="form")e[k]=v;else e.setAttribute(k,v)}}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
+/* ---------- criptografia ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const RSA={name:"RSA-OAEP",hash:"SHA-256"};
+async function sha(s){return[...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function passKey(pass,salt){const m=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function newKeys(pass){const kp=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,["encrypt","decrypt"]);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const priv=await crypto.subtle.encrypt({name:"AES-GCM",iv},await passKey(pass,salt),await crypto.subtle.exportKey("pkcs8",kp.privateKey));return{pub:b64(await crypto.subtle.exportKey("spki",kp.publicKey)),salt:b64(salt),iv:b64(iv),priv:b64(priv)}}
+async function openKey(k,pass){const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(k.iv)},await passKey(pass,unb(k.salt)),unb(k.priv));return crypto.subtle.importKey("pkcs8",raw,RSA,false,["decrypt"])}
+async function seal(pub,text){const k=await crypto.subtle.importKey("spki",unb(pub),RSA,false,["encrypt"]);return b64(await crypto.subtle.encrypt(RSA,k,enc.encode(text)))}
+async function unseal(key,c){return dec.decode(await crypto.subtle.decrypt(RSA,key,unb(c)))}
+/* ---------- banco de dados (via /api/db) ---------- */
+let cred=null,seq=0,last="";
+async function api(body){let r;try{r=await fetch("/api/db",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...body,cred})})}catch{throw new Error("Sem conexão. Verifique sua internet.")}const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"O servidor não respondeu. Tente novamente."),{status:r.status});return j}
+const under=(docs,col)=>Object.entries(docs).filter(([k])=>k.startsWith(col+"/")).map(([k,v])=>[k.slice(col.length+1),v]);
+function apply(docs){const sig=JSON.stringify(docs),was=ready.p;ready={p:true,c:true,d:true};if(was&&sig===last)return;last=sig;
+ people=under(docs,"participantes").map(([id,v])=>({id,...v}));config=docs["config/geral"]||{};mural=docs["config/mural"]||{};
+ const d=docs["sorteio/atual"]||null;if(d?.feito!==draw?.feito){shown=null;revealed={}}draw=d;msgs=Object.fromEntries(under(docs,"mensagens"));render();decryptAll()}
+async function sync(){const n=++seq;const{docs}=await api({op:"sync"});if(n===seq)apply(docs)}
+const snapshotOf=(docs,p)=>({exists:p in docs,data:()=>docs[p]});
+const write=async(op,path,data)=>{await api({op,path,data});await sync()};
+const db={doc:p=>({get:async()=>snapshotOf((await api({op:"sync"})).docs,p),set:d=>write("set",p,d),update:d=>write("update",p,d),delete:()=>write("delete",p)}),
+ collection:c=>{const q={limit:()=>q,get:async()=>({docs:under((await api({op:"sync"})).docs,c).map(([id,v])=>({id,data:()=>v}))})};return q}};
+async function authToken(pass,id){const m=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("amigo-auth:"+id),iterations:310000,hash:"SHA-256"},m,256);return[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+/* ---------- sorteio ---------- */
+function randInt(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+function derange(ids){let r;do{r=[...ids];for(let i=r.length-1;i>0;i--){const j=randInt(i+1);[r[i],r[j]]=[r[j],r[i]]}}while(r.some((x,i)=>x===ids[i]));return r}
+/* ---------- estado ---------- */
+let people=[],config={},draw=null,ready={p:false,c:false,d:false};
+let session=null,tab="lista",open=new Set(),busy=false,mural={},msgs={},openMsg=new Set();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fmt=d=>d?d.split("-").reverse().join("/"):"a definir";
+const past=d=>!!d&&today()>d;
+const regLocked=()=>!!draw||!!config.travaCadastro||(!!config.autoCadastro&&past(config.limiteCadastro));
+const listLocked=()=>!!config.travaLista||(!!config.autoLista&&past(config.limiteLista));
+const active=()=>people.filter(p=>!p.inativo);
+const odd=n=>n>=3&&n%2===1;
+const tag=p=>p.inativo?h("span",{className:"tag"},"desativado"):null;
+const me=()=>session&&!session.admin?people.find(p=>p.id===session.id):null;
+const nameOf=id=>people.find(p=>p.id===id)?.nome||"(participante removido)";
+const sorted=()=>[...people].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",5000)}
+function errMsg(e){console.error(e);return e&&e.code==="invalid_argument"?"Não foi possível salvar: sua conta não tem permissão de gravação para isto.":e&&e.code?"Não foi possível salvar agora. Tente novamente.":(e&&e.message)||"Algo deu errado."}
+async function run(btn,fn){if(busy)return;busy=true;if(btn)btn.disabled=true;try{await fn()}catch(e){toast(errMsg(e))}busy=false;if(btn)btn.disabled=false;render()}
+function ask(title,text,withPass,ok){return new Promise(res=>{const d=$("#dlg");const inp=withPass?h("input",{type:"password",autocomplete:"off",required:true}):null;let done=false;const end=v=>{if(done)return;done=true;d.close();d.replaceChildren();res(v)};d.replaceChildren(h("form",{onsubmit:e=>{e.preventDefault();end(withPass?inp.value:true)}},h("h2",{},title),h("p",{},text),withPass&&h("label",{},"Senha",inp),h("button",{className:"pri",type:"submit"},ok||"Confirmar"),h("button",{type:"button",style:"width:100%;margin-top:8px",onclick:()=>end(null)},"Cancelar")));d.oncancel=()=>end(null);d.showModal()})}
+// limpa o campo que está na tela agora (o formulário pode ter sido redesenhado durante o envio)
+const wipe=(...n)=>{for(const i of document.querySelectorAll("#view input,#view textarea"))if(n.includes(i.name))i.value=""};
+function field(label,name,type,extra){return h("label",{},label,h("input",{name,type,required:true,...extra}))}
+/* ---------- cadastro e login ---------- */
+async function register(f){const v=Object.fromEntries(new FormData(f));const nome=v.nome.trim(),email=v.email.trim().toLowerCase(),tel=v.tel.trim();
+ if(regLocked())throw new Error("O cadastro está encerrado.");
+ if(!nome)throw new Error("Informe seu nome.");
+ if(email===ADMIN_EMAIL)throw new Error("Este e-mail é reservado ao administrador.");
+ if(v.senha.length<6)throw new Error("A senha precisa de ao menos 6 caracteres.");
+ if(v.senha!==v.senha2)throw new Error("As senhas não conferem.");
+ if(enc.encode(JSON.stringify({e:email,t:tel})).length>180)throw new Error("E-mail ou telefone longo demais.");
+ if(people.some(p=>String(p.nome).toLowerCase()===nome.toLowerCase()))throw new Error("Já existe alguém com esse nome. Acrescente um sobrenome.");
+ const id=await sha(email),ref=db.doc("participantes/"+id);
+ if((await ref.get()).exists)throw new Error("Este e-mail já está cadastrado. Use a aba Entrar.");
+ const k=await newKeys(v.senha),contact=JSON.stringify({e:email,t:tel});
+ const gift=v.presente.trim();
+ const doc={nome,...k,contatoAdmin:await seal(ADMIN.pub,contact),presentes:gift&&!listLocked()?[{item:gift,link:""}]:[],criado:Date.now()};
+ const token=await authToken(v.senha,id);await api({op:"set",path:"participantes/"+id,data:{...doc,auth:token}});
+ cred={id,token};await sync();
+ session={id,key:await openKey(k,v.senha)};tab="meu";f.reset();toast("Cadastro realizado! Agora monte sua lista de presentes.")}
+async function login(f){const v=Object.fromEntries(new FormData(f));const email=v.email.trim().toLowerCase(),admin=email===ADMIN_EMAIL,id=admin?"admin":await sha(email);let key;
+ try{if(admin)try{key=await openKey(ADMIN,v.senha)}catch{throw new Error("E-mail ou senha incorretos.")}
+  cred={id,token:await authToken(v.senha,id)};await sync();
+  if(!admin){const own=people.find(p=>p.id===id);key=await openKey(own,v.senha)}}catch(e){cred=null;throw e}
+ session=admin?{admin:true,key,contatos:{}}:{id,key};tab=admin?"admin":"meu";f.reset();decryptAll()}
+function logout(){session=null;shown=null;revealed={};cfgDraft=null;muralEd=null;chat=false;openMsg=new Set();cache.clear();cred=null;draw=null;msgs={};last="";tab="lista";render();sync().catch(e=>console.error(e));toast("Você saiu da sua conta.")}
+function formView(title,fields,btn,fn,note){const b=h("button",{className:"pri",type:"submit"},btn);return h("div",{className:"card"},h("h2",{},title),note&&h("p",{className:"mute"},note),h("form",{onsubmit:e=>{e.preventDefault();run(b,()=>fn(e.target))}},fields,b))}
+const regView=()=>regLocked()?h("div",{className:"card"},h("h2",{},"Cadastro encerrado"),h("p",{},draw?"O sorteio já foi realizado.":"O organizador encerrou os cadastros.")):formView("Cadastrar",[field("Nome","nome","text",{maxLength:60,autocomplete:"name"}),field("E-mail","email","email",{maxLength:100,autocomplete:"email"}),field("Telefone","tel","tel",{maxLength:25,autocomplete:"tel"}),field("Crie uma senha","senha","password",{minLength:6,autocomplete:"new-password"}),field("Repita a senha","senha2","password",{autocomplete:"new-password"}),h("label",{},"Um presente que você quer (opcional)",h("input",{name:"presente",maxLength:120,disabled:listLocked()}))],"Criar meu cadastro",register,"Use uma senha só deste app. Guarde-a: ela é necessária para ver quem você tirou.");
+const loginView=()=>formView("Entrar",[field("E-mail","email","email",{autocomplete:"username"}),field("Senha","senha","password",{autocomplete:"current-password"})],"Entrar",login);
+/* ---------- mural ---------- */
+const TAGS={B:"b",STRONG:"strong",I:"i",EM:"em",U:"u",H3:"h3",UL:"ul",OL:"ol",LI:"li",P:"p",DIV:"div",BR:"br"};
+// reconstrói o texto formatado aceitando só as tags permitidas, sem nenhum atributo
+function clean(html){const src=new DOMParser().parseFromString(String(html||""),"text/html").body;const walk=n=>{const out=[];for(const c of n.childNodes){if(c.nodeType===3)out.push(document.createTextNode(c.textContent));else if(c.nodeType===1&&!["SCRIPT","STYLE","TEMPLATE"].includes(c.nodeName)){const t=TAGS[c.nodeName],kids=walk(c);if(t){const e=document.createElement(t);e.append(...kids);out.push(e)}else out.push(...kids)}}return out};return walk(src)}
+const rich=html=>{const d=h("div",{className:"rich"});d.append(...clean(html));return d};
+const okImg=s=>typeof s==="string"&&s.startsWith("data:image/jpeg;base64,");
+const foto=s=>okImg(s)?h("img",{className:"foto",src:s,alt:"Imagem do mural"}):null;
+function muralView(){const has=String(mural.html||"").length||okImg(mural.img);return has?h("div",{className:"card"},h("h2",{},"📌 Mural"),rich(mural.html),foto(mural.img)):null}
+function shrink(file){return new Promise((res,rej)=>{if(!file.type.startsWith("image/"))return rej(new Error("Escolha um arquivo de imagem."));const fr=new FileReader();fr.onerror=()=>rej(new Error("Não foi possível ler a imagem."));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("Formato de imagem não suportado. Use JPG ou PNG."));im.onload=()=>{let max=1200,q=.85,out;for(let i=0;i<12;i++){const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<90000)return res(out);max*=.82;q=Math.max(.55,q-.06)}rej(new Error("Imagem grande demais."))};im.src=fr.result};fr.readAsDataURL(file)})}
+let muralEd=null,muralImg;
+function muralCard(){if(!muralEd){muralEd=h("div",{className:"editor rich",id:"muraled",role:"textbox","aria-label":"Texto do mural","aria-multiline":"true"});muralEd.contentEditable="true";muralEd.append(...clean(mural.html));muralImg=mural.img||""}
+ const cmd=(l,c,v,t)=>h("button",{type:"button",className:"small",title:t,"aria-label":t,onmousedown:e=>e.preventDefault(),onclick:()=>{muralEd.focus();document.execCommand(c,false,v)}},l);
+ return h("div",{className:"card"},h("h2",{},"📌 Mural da tela inicial"),h("p",{className:"mute"},"Aparece para todos na tela inicial. Selecione o texto e use os botões para formatar."),h("div",{className:"tools"},cmd(h("b",{},"N"),"bold",null,"Negrito"),cmd(h("i",{},"I"),"italic",null,"Itálico"),cmd(h("u",{},"S"),"underline",null,"Sublinhado"),cmd("Título","formatBlock","<h3>","Título"),cmd("Texto normal","formatBlock","<div>","Texto normal"),cmd("• Lista","insertUnorderedList",null,"Lista com marcadores"),cmd("1. Lista","insertOrderedList",null,"Lista numerada")),muralEd,
+ h("label",{},"Anexar imagem",h("input",{type:"file",accept:"image/*",name:"foto",onchange:e=>{const f=e.target.files[0];if(f)run(null,async()=>{muralImg=await shrink(f);toast("Imagem anexada. Clique em Publicar mural.")})}})),foto(muralImg),muralImg?h("button",{className:"small",onclick:()=>{muralImg="";render()}},"Remover imagem"):null,
+ h("p",{},h("button",{className:"pri",onclick:e=>run(e.target,async()=>{const box=document.createElement("div");box.append(...clean(muralEd.innerHTML));const html=box.textContent.trim()?box.innerHTML:"";if(html.length>15000)throw new Error("Texto do mural longo demais.");const m={html,img:muralImg||""};await db.doc("config/mural").set(m);mural=m;toast("Mural publicado.")})},"Publicar mural")))}
+/* ---------- mensagens ---------- */
+async function pack(pub,text){const k=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]),iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,enc.encode(text));return{k:await seal(pub,b64(await crypto.subtle.exportKey("raw",k))),iv:b64(iv),c:b64(c)}}
+async function unpack(key,m){const k=await crypto.subtle.importKey("raw",unb(await unseal(key,m.k)),"AES-GCM",false,["decrypt"]);return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(m.iv)},k,unb(m.c)))}
+const cache=new Map();
+const thread=id=>msgs[id]?.lista||[];
+const copy=m=>session.admin?m.a:m.u;
+async function decryptAll(){const s=session;if(!s)return;for(const id of Object.keys(msgs)){if(!s.admin&&id!==s.id)continue;for(const m of thread(id)){const c=copy(m);if(!c||cache.has(c.c))continue;let t;try{t=await unpack(s.key,c)}catch{t="(não foi possível abrir esta mensagem)"}if(session!==s)return;cache.set(c.c,t)}}render()}
+async function send(id,de,text){text=text.trim();if(!text)return;const p=people.find(x=>x.id===id);const ref=db.doc("mensagens/"+id),s=await ref.get(),old=s.exists?s.data().lista||[]:[];const m={de,quando:Date.now(),a:await pack(ADMIN.pub,text),u:await pack(p.pub,text)};const d={lista:[...old,m].slice(-20),pendente:de==="p"};await ref.set(d);msgs[id]=d;await decryptAll()}
+const bubbles=(id,mine)=>thread(id).map(m=>h("div",{className:"msg"+(m.de===mine?" eu":"")},h("small",{},(m.de===mine?"Você":m.de==="a"?"Administrador":nameOf(id))+" · "+new Date(m.quando).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})),cache.get(copy(m)?.c)??"Abrindo…"));
+function msgForm(id,de,label,name){const b=h("button",{className:"pri",type:"submit"},"Enviar");return h("form",{onsubmit:e=>{e.preventDefault();const f=e.target;run(b,async()=>{await send(id,de,f.querySelector("textarea").value);wipe(name);toast("Mensagem enviada.")})}},h("label",{},label,h("textarea",{name,id:name,maxLength:500,required:true})),b)}
+let chat=false;
+function chatCard(p){const l=thread(p.id),got=l.length&&l[l.length-1].de==="a";return h("div",{className:"card"},h("button",{className:"pri",style:"width:100%","aria-expanded":String(chat),onclick:()=>{chat=!chat;render()}},"💬 Falar com o administrador"+(got&&!chat?" (há resposta)":"")),chat&&h("div",{},h("p",{className:"mute"},"🔒 Conversa privada: só você e o administrador podem ler. A resposta aparece aqui."),bubbles(p.id,"p"),msgForm(p.id,"p","Sua mensagem","msg")))}
+function inboxCard(){const ids=Object.keys(msgs).filter(id=>thread(id).length&&people.some(p=>p.id===id)).sort((a,b)=>(msgs[b].pendente?1:0)-(msgs[a].pendente?1:0));const n=ids.filter(id=>msgs[id].pendente).length;
+ return h("div",{className:"card"},h("h2",{},"💬 Mensagens"+(n?` (${n} nova${n>1?"s":""})`:"")),!ids.length&&h("p",{className:"mute"},"Nenhuma mensagem."),h("ul",{},ids.map(id=>{const o=openMsg.has(id);return h("li",{},h("div",{className:"row"},h("span",{},h("strong",{},nameOf(id)),msgs[id].pendente?h("span",{className:"tag"},"nova"):null),h("button",{className:"small","aria-expanded":String(o),onclick:()=>{o?openMsg.delete(id):openMsg.add(id);render()}},o?"▲ Fechar":"▼ Abrir")),o&&h("div",{},bubbles(id,"a"),msgs[id].pendente?h("p",{},h("button",{className:"small",onclick:e=>run(e.target,async()=>{await db.doc("mensagens/"+id).update({pendente:false});msgs[id]={...msgs[id],pendente:false}})},"Marcar como lida")):null,msgForm(id,"a","Responder","resp-"+id)))})))}
+/* ---------- lista pública ---------- */
+function giftList(p,onRemove){return h("ul",{className:"gifts"},(p.presentes||[]).map((g,i)=>h("li",{},h("div",{className:"row"},h("span",{},"🎀 ",String(g.item)," ",/^https:\/\//i.test(g.link)?h("a",{href:g.link,target:"_blank",rel:"noopener noreferrer"},"ver link"):g.link?h("span",{className:"mute"},String(g.link)):null),onRemove&&h("button",{className:"small",onclick:e=>onRemove(i,e.target)},"Remover")))))}
+const obsBox=p=>String(p.obs||"").trim()?h("div",{className:"obs"},h("strong",{},"📝 Observações\n"),String(p.obs)):null;
+function listView(){return h("div",{},muralView(),h("div",{className:"card"},h("h2",{},`Participantes (${active().length})`),!people.length&&h("p",{className:"mute"},"Ninguém se cadastrou ainda. Seja o primeiro!"),h("ul",{},sorted().map(p=>{const n=(p.presentes||[]).length,has=n||String(p.obs||"").trim(),o=open.has(p.id);return h("li",{},h("div",{className:"row"},h("span",{},h("strong",{},String(p.nome)),tag(p)),has?h("button",{className:"small","aria-expanded":String(o),onclick:()=>{o?open.delete(p.id):open.add(p.id);render()}},`${o?"▲ Recolher":"▼ Ver lista"} (${n})`):h("span",{className:"mute"},"sem lista ainda")),has&&o?h("div",{},n?giftList(p):null,obsBox(p)):null)}))))}
+function obsCard(p,locked){const b=h("button",{className:"pri",type:"submit"},"Salvar observações");return h("div",{className:"card"},h("h2",{},"📝 Observações"),h("div",{className:"warn",style:"margin:0"},"👀 Atenção: o que você escrever aqui será visto por TODOS, ao clicar em \"Ver lista\" no seu nome."),h("form",{onsubmit:e=>{e.preventDefault();const f=e.target;run(b,async()=>{if(listLocked())throw new Error("A lista de presentes está travada.");const obs=f.obs.value.trim();await db.doc("participantes/"+p.id).update({obs});me().obs=obs;f.obs.value=obs;toast("Observações salvas.")})}},h("label",{},"Tamanhos, cores, preferências ou o que quiser",h("textarea",{name:"obs",id:"obs",maxLength:1000,disabled:locked,defaultValue:String(p.obs||"")})),!locked&&b))}
+/* ---------- área do participante ---------- */
+async function saveGifts(list){const p=me();await db.doc("participantes/"+p.id).update({presentes:list});p.presentes=list}
+let shown=null;
+function myView(){const p=me();if(!p){return h("div",{className:"card"},h("p",{},"Seu cadastro não foi encontrado."),h("button",{onclick:logout},"Sair"))}
+ const pair=draw?.pares?.[p.id];let sorte;
+ if(!draw)sorte=h("p",{},"O sorteio ainda não foi realizado.");
+ else if(!pair)sorte=h("p",{},"Você não está neste sorteio. Fale com o organizador.");
+ else if(shown){const t=people.find(x=>x.id===shown);sorte=h("div",{},h("p",{className:"center"},"Você tirou:"),h("div",{className:"reveal"},nameOf(shown)),t&&(t.presentes||[]).length?giftList(t):h("p",{className:"mute center"},"Essa pessoa ainda não adicionou presentes."),t&&obsBox(t),h("p",{className:"center"},h("button",{onclick:()=>{shown=null;render()}},"Ocultar")))}
+ else sorte=h("p",{className:"center"},h("button",{className:"pri",onclick:e=>run(e.target,async()=>{try{shown=await unseal(session.key,pair.u)}catch{throw new Error("Não foi possível abrir seu sorteio. Saia e entre novamente.")}})},"👀 Ver quem eu tirei"));
+ const locked=listLocked();
+ const form=h("form",{onsubmit:e=>{e.preventDefault();const f=e.target,b=f.querySelector("button");run(b,async()=>{if(listLocked())throw new Error("A lista de presentes está travada.");const item=f.item.value.trim();if(!item)return;const cur=me().presentes||[];if(cur.length>=30)throw new Error("Limite de 30 presentes.");await saveGifts([...cur,{item,link:f.link.value.trim()}]);wipe("item","link")})}},field("Presente","item","text",{maxLength:120,id:"gitem"}),h("label",{},"Link ou detalhe (opcional)",h("input",{name:"link",maxLength:300,id:"glink"})),h("button",{className:"pri",type:"submit"},"Adicionar à minha lista"));
+ return h("div",{},h("div",{className:"card"},h("div",{className:"row"},h("h2",{style:"margin:0"},"Olá, "+p.nome)),p.inativo&&h("div",{className:"warn"},"Seu cadastro está desativado e não entra em novos sorteios. Sua lista continua salva. Se quiser voltar a participar, fale com o organizador.")),h("div",{className:"card"},h("h2",{},"Meu amigo oculto"),sorte),h("div",{className:"card"},h("h2",{},"Minha lista de presentes"),(p.presentes||[]).length?giftList(p,locked?null:(i,b)=>run(b,()=>saveGifts(me().presentes.filter((_,j)=>j!==i)))):h("p",{className:"mute"},"Sua lista está vazia."),locked?h("div",{className:"warn"},"🔒 A lista de presentes está travada pelo organizador."):form),obsCard(p,locked),chatCard(p))}
+/* ---------- administrador ---------- */
+let revealed={};
+async function saveConfig(f){const c={dataAmigo:f.dataAmigo.value,limiteCadastro:f.limiteCadastro.value,limiteLista:f.limiteLista.value,autoCadastro:f.autoCadastro.checked,autoLista:f.autoLista.checked,travaCadastro:f.travaCadastro.checked,travaLista:f.travaLista.checked};await db.doc("config/geral").set(c);config=c;cfgDraft=null;toast("Configurações salvas.")}
+let cfgDraft=null;
+function configCard(){const c=cfgDraft||config;const date=(l,n)=>h("label",{},l,h("input",{type:"date",name:n,id:n,value:c[n]||""}));const chk=(l,n)=>h("label",{className:"chk"},h("input",{type:"checkbox",name:n,id:n,checked:!!c[n]}),l);const b=h("button",{className:"pri",type:"submit"},"Salvar configurações");
+ const keep=e=>{const f=e.currentTarget;cfgDraft={};for(const i of f.querySelectorAll("input"))cfgDraft[i.name]=i.type==="checkbox"?i.checked:i.value};
+ return h("div",{className:"card"},h("h2",{},"Datas e travas"),h("form",{oninput:keep,onsubmit:e=>{e.preventDefault();const f=e.target;run(b,()=>saveConfig(f))}},date("Data do amigo oculto","dataAmigo"),date("Data limite para cadastro","limiteCadastro"),chk("Travar o cadastro automaticamente após essa data","autoCadastro"),date("Data limite para a lista de presentes","limiteLista"),chk("Travar a lista automaticamente após essa data","autoLista"),h("p",{className:"mute"},"Travas manuais (valem na hora):"),chk("Travar cadastro agora","travaCadastro"),chk("Travar listas de presentes agora","travaLista"),b))}
+async function doDraw(){const snap=await db.collection("participantes").limit(1000).get();const list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.inativo),n=list.length;
+ if(n<2)throw new Error("São necessários pelo menos 2 participantes ativos.");
+ const base=`${n} participantes ativos entrarão no sorteio. Depois disso, novos cadastros ficam bloqueados.`;
+ if(!await ask(odd(n)?"⚠️ Número ímpar de participantes":"Realizar sorteio?",odd(n)?`Confira antes de continuar: o total é ímpar. ${base} O sorteio funciona normalmente, mas, se quiser um número par, cancele e inclua, reative ou desative alguém.`:base,false,odd(n)?"Estou ciente, sortear":"Sortear"))return;
+ const ids=list.map(p=>p.id),to=derange(ids),pares={};
+ for(let i=0;i<ids.length;i++)pares[ids[i]]={u:await seal(list[i].pub,to[i]),a:await seal(ADMIN.pub,to[i])};
+ const d={feito:Date.now(),pares};await db.doc("sorteio/atual").set(d);draw=d;revealed={};toast("🎉 Sorteio realizado!")}
+async function reveal(id){const pass=await ask("Revelar sorteio",`Digite a senha do administrador para ver quem ${nameOf(id)} tirou.`,true,"Revelar");if(pass==null)return;let key;try{key=await openKey(ADMIN,pass)}catch{throw new Error("Senha incorreta.")}const target=await unseal(key,draw.pares[id].a);revealed={[id]:target};setTimeout(()=>{if(revealed[id]){delete revealed[id];render()}},20000)}
+async function resetPass(id){const p=people.find(x=>x.id===id);const pass=await ask("Nova senha para "+p.nome,"Defina uma senha provisória (mínimo 6 caracteres) e informe à pessoa.",true,"Redefinir");if(pass==null)return;if(pass.length<6)throw new Error("A senha precisa de ao menos 6 caracteres.");const k=await newKeys(pass);
+ if(draw?.pares?.[id]){const target=await unseal(session.key,draw.pares[id].a);const pares={...draw.pares,[id]:{a:draw.pares[id].a,u:await seal(k.pub,target)}};await db.doc("sorteio/atual").set({...draw,pares});draw={...draw,pares}}
+ if(thread(id).length){const lista=[];for(const m of thread(id)){let u=m.u;try{u=await pack(k.pub,await unpack(session.key,m.a))}catch(e){console.error(e)}lista.push({...m,u})}await db.doc("mensagens/"+id).update({lista});msgs[id]={...msgs[id],lista}}
+ await db.doc("participantes/"+id).update({...k,auth:await authToken(pass,id)});Object.assign(p,k);toast("Senha redefinida.")}
+async function remove(id){if(!await ask("Excluir participante?",`${nameOf(id)} e sua lista de presentes serão apagados. Não dá para desfazer.`,false,"Excluir"))return;await db.doc("participantes/"+id).delete();await db.doc("mensagens/"+id).delete();delete msgs[id];people=people.filter(p=>p.id!==id)}
+async function toggle(id){const p=people.find(x=>x.id===id),off=!p.inativo;
+ const aviso=draw?" O sorteio atual não muda sozinho: para aplicar, anule e sorteie novamente.":"";
+ if(!await ask(off?"Desativar participante?":"Reativar participante?",`${p.nome} ${off?"ficará fora dos próximos sorteios. O cadastro e a lista continuam salvos.":"voltará a entrar nos sorteios."}${aviso}`,false,off?"Desativar":"Reativar"))return;
+ await db.doc("participantes/"+id).update({inativo:off});p.inativo=off;toast(off?"Participante desativado.":"Participante reativado.")}
+async function contact(p){if(session.contatos[p.id]){delete session.contatos[p.id];return}session.contatos[p.id]=JSON.parse(await unseal(session.key,p.contatoAdmin))}
+function oddCard(){const n=active().length;if(draw||!odd(n))return null;const off=people.length-n;
+ return h("div",{className:"warn",role:"alert",id:"impar"},h("strong",{},`⚠️ Atenção: número ímpar de participantes (${n})`),h("p",{},"Confira antes de sortear. Você pode:"),h("p",{},"• aguardar ou convidar mais uma pessoa;"),off?h("p",{},`• reativar alguém desativado (${off} disponível${off>1?"is":""});`):null,h("p",{},"• desativar um participante;"),h("p",{},"• ou sortear assim mesmo: cada um dá e recebe um presente, e ninguém tira a si mesmo."))}
+function adminView(){const btn=(l,fn,cls)=>h("button",{className:cls||"small",onclick:e=>run(e.target,fn)},l);
+ const missing=draw?active().filter(p=>!draw.pares?.[p.id]):[];
+ const leftover=draw?people.filter(p=>p.inativo&&draw.pares?.[p.id]):[];
+ return h("div",{},h("div",{className:"card"},h("div",{className:"row"},h("h2",{style:"margin:0"},"Painel do administrador"))),oddCard(),inboxCard(),muralCard(),configCard(),importCard(),
+ h("div",{className:"card"},h("h2",{},"Sorteio"),draw?h("div",{},h("p",{},"✅ Sorteio realizado em "+new Date(draw.feito).toLocaleString("pt-BR")+"."),missing.length?h("div",{className:"warn"},"Fora do sorteio: "+missing.map(p=>p.nome).join(", ")+". Anule e sorteie novamente para incluir."):null,leftover.length?h("div",{className:"warn"},"Desativado(s), mas ainda no sorteio atual: "+leftover.map(p=>p.nome).join(", ")+". Anule e sorteie novamente para retirar."):null,btn("Anular sorteio",async()=>{if(!await ask("Anular o sorteio?","Todos os pares atuais serão apagados. Quem já viu seu amigo poderá receber outro.",false,"Anular"))return;await db.doc("sorteio/atual").delete();draw=null;revealed={}})):h("div",{},h("p",{},`${active().length} participante(s) ativo(s)${people.length>active().length?`, ${people.length-active().length} desativado(s)`:""}.`),h("button",{className:"pri",disabled:active().length<2,onclick:e=>run(e.target,doDraw)},"🎲 Sortear agora"))),
+ h("div",{className:"card"},h("h2",{},"Participantes"),!people.length&&h("p",{className:"mute"},"Nenhum cadastro ainda."),h("ul",{},sorted().map(p=>{const c=session.contatos[p.id];return h("li",{},h("div",{className:"row"},h("span",{},h("strong",{},String(p.nome)),tag(p)),h("span",{},btn(c?"Ocultar contato":"Contato",()=>contact(p))," ",btn("Nova senha",()=>resetPass(p.id))," ",btn(p.inativo?"Reativar":"Desativar",()=>toggle(p.id))," ",!draw&&btn("Excluir",()=>remove(p.id)))),c&&h("p",{className:"mute"},`${c.e} · ${c.t}`),draw?.pares?.[p.id]?h("div",{className:"row",style:"margin-top:8px"},h("span",{},"Tirou: ",h("strong",{},revealed[p.id]?nameOf(revealed[p.id]):"•••••••• (oculto)")),revealed[p.id]?h("button",{className:"small",onclick:()=>{delete revealed[p.id];render()}},"Ocultar"):btn("🔑 Ver",()=>reveal(p.id))):null)}))))}
+async function importar(file){let j;try{j=JSON.parse(await file.text())}catch{throw new Error("Arquivo de backup inválido.")}if(!j.config&&!j.mural)throw new Error("O arquivo não tem datas nem mural.");
+ if(!await ask("Importar dados?","As datas e o mural atuais serão substituídos pelos do arquivo.",false,"Importar"))return;
+ if(j.config){await db.doc("config/geral").set(j.config);cfgDraft=null}if(j.mural){await db.doc("config/mural").set(j.mural);muralEd=null}toast("Dados importados.")}
+const importCard=()=>h("div",{className:"card"},h("h2",{},"Importar backup"),h("p",{className:"mute"},"Traz as datas e o mural de um arquivo de backup (.json)."),h("input",{type:"file",accept:".json,application/json",name:"backup",onchange:e=>{const f=e.target.files[0];if(f)run(null,()=>importar(f))}}))
+/* ---------- renderização ---------- */
+function render(){
+ const dates=[["🎄 Amigo oculto",config.dataAmigo,""],["📝 Cadastro até",config.limiteCadastro,regLocked()?" 🔒":""],["🎁 Lista até",config.limiteLista,listLocked()?" 🔒":""]];
+ $("#dates").replaceChildren(...dates.map(([l,d,x])=>h("div",{},h("small",{},l+x),h("b",{},fmt(d)))));
+ const tabs=session?[["lista","Participantes"],session.admin?["admin","Administrador"+(!draw&&odd(active().length)?" ⚠️":"")]:["meu","Minha área"]]:[["lista","Participantes"],["cad","Cadastrar"],["entrar","Entrar"]];
+ if(!tabs.some(t=>t[0]===tab))tab="lista";
+ $("#nav").replaceChildren(...tabs.map(([k,l])=>h("button",{className:tab===k?"on":"",onclick:()=>{tab=k;shown=null;revealed={};render()}},l)),...(session?[h("button",{className:"sair",onclick:logout},"🚪 Sair")]:[]));
+ if(!(ready.p&&ready.c&&ready.d))return;
+ const v=$("#view");
+ // preserva o que está sendo digitado quando chegam atualizações de outras pessoas
+ const typed={},act=document.activeElement,fid=act&&v.contains(act)?(act.id||act.name):null;
+ const sel=getSelection(),caret=muralEd&&act===muralEd&&sel.rangeCount?[sel.anchorNode,sel.anchorOffset,sel.focusNode,sel.focusOffset]:null;
+ const fields="input:not([type=checkbox]):not([type=date]):not([type=file]),textarea";
+ if(v.dataset.tab===tab)for(const i of v.querySelectorAll(fields))if(i.value!==i.defaultValue)typed[i.name]=i.value;
+ v.dataset.tab=tab;
+ v.replaceChildren({lista:listView,cad:regView,entrar:loginView,meu:myView,admin:adminView}[tab]());
+ for(const i of v.querySelectorAll(fields))if(i.name in typed)i.value=typed[i.name];
+ if(fid)[...v.querySelectorAll("input,textarea,[contenteditable]")].find(i=>(i.id||i.name)===fid)?.focus();
+ if(caret&&muralEd.isConnected)try{sel.setBaseAndExtent(...caret)}catch(e){}
+}
+async function refresh(){try{await sync()}catch(e){console.error(e);if(e.status===401&&cred){logout();toast("Sua senha mudou. Entre novamente.")}else if(!ready.p)$("#view").replaceChildren(h("div",{className:"card"},h("h2",{},"Dados indisponíveis"),h("p",{},e.message),h("button",{onclick:refresh},"Tentar novamente")))}}
+render();refresh();
+setInterval(()=>{if(!busy&&document.visibilityState==="visible")refresh()},20000);
+document.addEventListener("visibilitychange",()=>{if(!busy&&document.visibilityState==="visible")refresh()});
+</script>
+</body>
+</html>
