@@ -131,6 +131,8 @@ async function write(store, me, op, path, data) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
+    // GET serve apenas para conferir se o banco responde; não devolve dados
+    if (req.method === "GET") { await load(); return res.status(200).json({ ok: true }); }
     if (req.method !== "POST") throw new Fail(405, "Método não permitido.");
     const { op, path, data, cred } = req.body || {};
     const store = await load();
